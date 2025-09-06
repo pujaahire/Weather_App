@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <style>
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: rgb(186, 164, 178);
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        .weather-card{
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 300px;
+        }
+        input{
+            padding: 10px;
+            width: 70%;
+            border: 1px solid black;
+            border-radius: 10px;
+        }
+        button{
+            padding: 10px;
+            margin-left: 5px;
+            background:  #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        button:hover{
+            background:#45a049 ;
+        }
+        .weather-info{
+            margin-top: 20px;
+        }
+        .weather-info img{
+            width: 70px;
+        }
+    </style>
+</head>
+<body>
+    <div class="weather-card">
+        <h2>Weather App</h2>
+        <input type="text" id="cityInput" placeholder="Enter city">
+        <button onclick="getWeather()">Search</button>
+        <div class="weather-info" id="weatherInfo"></div>
+    </div>
+    <script>
+        async function getWeather(){
+            const city=document.getElementById("cityInput").value;
+            const apiKey="0ae102feae750adb5cca2c0b2d94600c"
+            const url=`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+            try{
+                const response=await fetch(url);
+                if(!response.ok)throw new Error("City not found!");
+
+                const data=await response.json();
+                const weatherDiv=document.getElementById("weatherInfo");
+
+                weatherDiv.innerHTML=`
+                 <h3>${data.name}, ${data.sys.country}</h3>
+          <h1>${data.main.temp}°C</h1>
+          <p>${data.weather[0].main}</p>
+          <img src="http://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png" alt="icon">
+          <p>Humidity: ${data.main.humidity}%</p>
+          <p>Wind Speed: ${data.wind.speed} m/s</p>
+        `;
+            }catch(error){
+                document.getElementById("weatherInfo").innerHTML=`<p style=color:red">${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
